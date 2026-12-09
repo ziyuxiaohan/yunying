@@ -43,8 +43,8 @@ for line in Path(sys.argv[1]).read_text(encoding="utf-8-sig").splitlines():
         values[key.strip()] = value
 
 schema = values.get("APP_DB_SCHEMA", "linlin_dev")
-if not re.fullmatch(r"linlin_[a-z0-9_]{1,48}", schema) or schema == "linlin_dev":
-    raise SystemExit("APP_DB_SCHEMA must be an isolated non-development linlin_ schema.")
+if (schema != "yunying_uat" and not re.fullmatch(r"linlin_[a-z0-9_]{1,48}", schema)) or schema == "linlin_dev":
+    raise SystemExit("APP_DB_SCHEMA must be yunying_uat or an isolated non-development linlin_ schema.")
 if values.get("APP_COOKIE_SECURE", "true").lower() != "true":
     raise SystemExit("APP_COOKIE_SECURE must be true for the HTTPS test site.")
 if values.get("JST_SYNC_ENABLED", "false").lower() != "false":

@@ -10,7 +10,7 @@
 
 ## 本地开发
 
-要求 Python 3.12+、Node.js LTS 和可访问的阿里云 PostgreSQL 18 RDS。数据库配置位于根目录 `.env.local`，schema 默认 `linlin_dev`；迁移会拒绝将非空且未版本管理的 schema 当作本项目数据库。请勿把数据库账号密码或 `.secrets/` 提交到代码库。
+要求 Python 3.12+、Node.js LTS 和可访问的阿里云 PostgreSQL 18 RDS。数据库配置位于根目录 `.env.local`，schema 默认 `linlin_dev`；ECS 客户测试可使用独立 schema `yunying_uat`。应用只接受隔离命名空间，迁移会拒绝将非空且未版本管理的 schema 当作本项目数据库。请勿把数据库账号密码或 `.secrets/` 提交到代码库。
 
 安装并迁移后端：
 
@@ -152,11 +152,11 @@ docker compose -f deploy/compose.yaml run --rm bootstrap
 docker compose -f deploy/compose.yaml up -d api export-worker sync-worker web
 ```
 
-首版部署前先将 ECS 的 `.env.local` 配为独立测试 schema（不能使用 `linlin_dev`）、`APP_COOKIE_SECURE=true`、含 HTTPS 测试域名的 `APP_ORIGINS`，并保持 `JST_SYNC_ENABLED=false`；CA 放在 `.secrets/rds/ApsaraDB-CA-Chain.pem`。首次发布后只在全新测试 schema 初始化一次主管账号。配置好私有 Git remote 并推送审核通过的提交后，ECS 克隆仓库，再按提交号发布：
+首版部署前先将 ECS 的 `.env.local` 配为独立测试 schema `yunying_uat`（不能使用 `linlin_dev`）、`APP_COOKIE_SECURE=true`、含 HTTPS 测试域名的 `APP_ORIGINS`，并保持 `JST_SYNC_ENABLED=false`；CA 放在 `.secrets/rds/ApsaraDB-CA-Chain.pem`。首次发布后只在全新测试 schema 初始化一次主管账号。配置好私有 Git remote 并推送审核通过的提交后，ECS 克隆仓库，再按提交号发布：
 
 ```bash
-git clone <private-repository-url> /opt/linlin
-cd /opt/linlin
+git clone <private-repository-url> /opt/yunying
+cd /opt/yunying
 # 在服务器安全配置 .env.local 和 .secrets，不要从 Git 或本机复制开发凭证
 bash deploy/scripts/deploy-commit.sh <commit-sha-or-tag>
 ```

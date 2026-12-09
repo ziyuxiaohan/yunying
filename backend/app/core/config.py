@@ -29,8 +29,14 @@ def load_env() -> dict[str, str]:
 
 ENV = load_env()
 SCHEMA = ENV.get("APP_DB_SCHEMA", "linlin_dev")
-if not re.fullmatch(r"linlin_[a-z0-9_]{1,48}", SCHEMA):
-    raise RuntimeError("APP_DB_SCHEMA must be an isolated linlin_ namespace")
+
+
+def allowed_schema(value: str) -> bool:
+    return value == "yunying_uat" or bool(re.fullmatch(r"linlin_[a-z0-9_]{1,48}", value))
+
+
+if not allowed_schema(SCHEMA):
+    raise RuntimeError("APP_DB_SCHEMA must be an isolated linlin_ namespace or yunying_uat")
 SECURE_COOKIE = ENV.get("APP_COOKIE_SECURE", "true").lower() == "true"
 ORIGINS = set(ENV.get("APP_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
 PRIVATE = ROOT / ".secrets" / "application"
