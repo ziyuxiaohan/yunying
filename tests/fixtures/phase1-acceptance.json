@@ -1,0 +1,639 @@
+{
+  "schema_version": 1,
+  "source": "SRS v0.14，客户确认 S13—S21；全部数据为合成数据",
+  "scope": "离线验收参考，不代表应用端到端已通过；避开尚未落定的金额舍入边界",
+  "cases": [
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "12.50"
+        }
+      ],
+      "id": "P01",
+      "description": "价格表优先于接口价格",
+      "expected": {
+        "state": "已确认",
+        "source": "价格表",
+        "unit_price": "12.50",
+        "raw_amount": "125.00"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-01",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "12.50"
+        }
+      ],
+      "id": "P02",
+      "description": "价格生效当日使用新价格",
+      "expected": {
+        "source": "价格表",
+        "unit_price": "12.50"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-11-30",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-11-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "10.00"
+        },
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "12.50"
+        }
+      ],
+      "id": "P03",
+      "description": "生效前使用旧价",
+      "expected": {
+        "unit_price": "10.00",
+        "raw_amount": "100.00"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "12.50"
+        },
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-02T10:00:00",
+          "price": "13.20"
+        }
+      ],
+      "id": "P04",
+      "description": "相同生效日取最新录入",
+      "expected": {
+        "unit_price": "13.20",
+        "raw_amount": "132.00"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2027-01-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "15.00"
+        }
+      ],
+      "id": "P05",
+      "description": "未来价格不适用，采用接口价",
+      "expected": {
+        "source": "聚水潭接口",
+        "unit_price": "8.00",
+        "state": "已确认"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [],
+      "id": "P06",
+      "description": "无价格表使用接口价",
+      "expected": {
+        "state": "已确认",
+        "source": "聚水潭接口",
+        "raw_amount": "80.00"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": null,
+      "source_status": "Confirmed",
+      "prices": [],
+      "id": "P07",
+      "description": "接口单价为空",
+      "expected": {
+        "state": "待确认",
+        "reason": "接口缺价或零价"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "0.0000",
+      "source_status": "Confirmed",
+      "prices": [],
+      "id": "P08",
+      "description": "接口单价为零",
+      "expected": {
+        "state": "待确认",
+        "reason": "接口缺价或零价"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-02",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "99.00"
+        }
+      ],
+      "id": "P09",
+      "description": "忽略其他供应商价格，按入库来源供应商查找；无本供应商价格则使用接口价",
+      "expected": {
+        "state": "已确认",
+        "source": "聚水潭接口",
+        "unit_price": "8.00",
+        "raw_amount": "80.00"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "12.50",
+          "active": false
+        }
+      ],
+      "id": "P10",
+      "description": "停用价格不参与匹配，改用接口价",
+      "expected": {
+        "source": "聚水潭接口",
+        "raw_amount": "80.00"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "25",
+      "api_price": "1.2344",
+      "source_status": "Confirmed",
+      "prices": [],
+      "id": "P11",
+      "description": "保留接口四位单价，样例乘积恰为分",
+      "expected": {
+        "unit_price": "1.2344",
+        "raw_amount": "30.8600"
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "WaitConfirm",
+      "prices": [],
+      "id": "P12",
+      "description": "非已入库来源状态不纳入计价金额",
+      "expected": {
+        "counts_for_valuation": false
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Cancelled",
+      "prices": [],
+      "id": "P13",
+      "description": "非已入库来源状态不纳入计价金额",
+      "expected": {
+        "counts_for_valuation": false
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Delete",
+      "prices": [],
+      "id": "P14",
+      "description": "非已入库来源状态不纳入计价金额",
+      "expected": {
+        "counts_for_valuation": false
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Archive",
+      "prices": [],
+      "id": "P15",
+      "description": "非已入库来源状态不纳入计价金额",
+      "expected": {
+        "counts_for_valuation": false
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "OuterConfirming",
+      "prices": [],
+      "id": "P16",
+      "description": "非已入库来源状态不纳入计价金额",
+      "expected": {
+        "counts_for_valuation": false
+      }
+    },
+    {
+      "kind": "pricing",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-01",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [],
+      "id": "P17",
+      "description": "已入库状态可计价",
+      "expected": {
+        "counts_for_valuation": true
+      }
+    },
+    {
+      "id": "D01",
+      "kind": "actual_date",
+      "activation": "2026-12-01",
+      "today": "2026-12-07",
+      "actual_date": "2026-11-30",
+      "expected": false
+    },
+    {
+      "id": "D02",
+      "kind": "actual_date",
+      "activation": "2026-12-01",
+      "today": "2026-12-07",
+      "actual_date": "2026-12-01",
+      "expected": true
+    },
+    {
+      "id": "D03",
+      "kind": "actual_date",
+      "activation": "2026-12-01",
+      "today": "2026-12-07",
+      "actual_date": "2026-12-07",
+      "expected": true
+    },
+    {
+      "id": "D04",
+      "kind": "actual_date",
+      "activation": "2026-12-01",
+      "today": "2026-12-07",
+      "actual_date": "2026-12-08",
+      "expected": false
+    },
+    {
+      "id": "B01",
+      "kind": "balance",
+      "opening": "1000.00",
+      "activation": "2026-12-01",
+      "query": "2026-12-01",
+      "events": [
+        {
+          "actual_date": "2026-12-01",
+          "direction": "income",
+          "amount": "200.00"
+        },
+        {
+          "actual_date": "2026-12-02",
+          "direction": "expense",
+          "amount": "50.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "income",
+          "amount": "-20.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "-10.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "0.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "99.00",
+          "state": "void"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "income",
+          "amount": "99.00",
+          "state": "deleted"
+        },
+        {
+          "actual_date": "2026-12-08",
+          "direction": "income",
+          "amount": "999.00"
+        },
+        {
+          "actual_date": "2026-11-30",
+          "direction": "income",
+          "amount": "888.00"
+        }
+      ],
+      "expected": "1200.00"
+    },
+    {
+      "id": "B02",
+      "kind": "balance",
+      "opening": "1000.00",
+      "activation": "2026-12-01",
+      "query": "2026-12-02",
+      "events": [
+        {
+          "actual_date": "2026-12-01",
+          "direction": "income",
+          "amount": "200.00"
+        },
+        {
+          "actual_date": "2026-12-02",
+          "direction": "expense",
+          "amount": "50.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "income",
+          "amount": "-20.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "-10.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "0.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "99.00",
+          "state": "void"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "income",
+          "amount": "99.00",
+          "state": "deleted"
+        },
+        {
+          "actual_date": "2026-12-08",
+          "direction": "income",
+          "amount": "999.00"
+        },
+        {
+          "actual_date": "2026-11-30",
+          "direction": "income",
+          "amount": "888.00"
+        }
+      ],
+      "expected": "1150.00"
+    },
+    {
+      "id": "B03",
+      "kind": "balance",
+      "opening": "1000.00",
+      "activation": "2026-12-01",
+      "query": "2026-12-07",
+      "events": [
+        {
+          "actual_date": "2026-12-01",
+          "direction": "income",
+          "amount": "200.00"
+        },
+        {
+          "actual_date": "2026-12-02",
+          "direction": "expense",
+          "amount": "50.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "income",
+          "amount": "-20.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "-10.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "0.00"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "expense",
+          "amount": "99.00",
+          "state": "void"
+        },
+        {
+          "actual_date": "2026-12-03",
+          "direction": "income",
+          "amount": "99.00",
+          "state": "deleted"
+        },
+        {
+          "actual_date": "2026-12-08",
+          "direction": "income",
+          "amount": "999.00"
+        },
+        {
+          "actual_date": "2026-11-30",
+          "direction": "income",
+          "amount": "888.00"
+        }
+      ],
+      "expected": "1140.00"
+    },
+    {
+      "id": "R01",
+      "kind": "price_table_recompute",
+      "description": "仅价格表新增/修改/停用触发；不模拟源数据更正同步",
+      "today": "2026-12-07",
+      "io_date": "2026-11-30",
+      "expected": false
+    },
+    {
+      "id": "R02",
+      "kind": "price_table_recompute",
+      "description": "仅价格表新增/修改/停用触发；不模拟源数据更正同步",
+      "today": "2026-12-07",
+      "io_date": "2026-12-01",
+      "expected": true
+    },
+    {
+      "id": "R03",
+      "kind": "price_table_recompute",
+      "description": "仅价格表新增/修改/停用触发；不模拟源数据更正同步",
+      "today": "2026-12-07",
+      "io_date": "2026-12-07",
+      "expected": true
+    },
+    {
+      "id": "P18",
+      "kind": "pricing",
+      "description": "相同款式规格按来源供应商分别取价",
+      "style": "SYN-STYLE-01",
+      "properties": "合成蓝/M",
+      "supplier": "SYN-SUP-02",
+      "io_date": "2026-12-03",
+      "quantity": "10",
+      "api_price": "8.00",
+      "source_status": "Confirmed",
+      "prices": [
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-01",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "12.50"
+        },
+        {
+          "style": "SYN-STYLE-01",
+          "properties": "合成蓝/M",
+          "supplier": "SYN-SUP-02",
+          "effective": "2026-12-01",
+          "recorded_at": "2026-12-01T09:00:00",
+          "price": "15.75"
+        }
+      ],
+      "expected": {
+        "state": "已确认",
+        "source": "价格表",
+        "unit_price": "15.75",
+        "raw_amount": "157.50"
+      }
+    }
+  ]
+}
