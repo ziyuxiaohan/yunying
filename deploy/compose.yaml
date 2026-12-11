@@ -3,7 +3,7 @@ x-backend: &backend
   image: linlin-api:0.1.0
   build:
     context: ..
-    dockerfile: backend/Dockerfile
+    dockerfile: Dockerfile_backend
   env_file: ../.env.local
   environment:
     PGSSLROOTCERT: /app/.secrets/rds/ApsaraDB-CA-Chain.pem
@@ -55,7 +55,7 @@ services:
     image: linlin-web:0.1.0
     build:
       context: ..
-      dockerfile: frontend/Dockerfile
+      dockerfile: Dockerfile_frontend
     ports: ['127.0.0.1:8088:8080']
     depends_on:
       api: {condition: service_healthy}
