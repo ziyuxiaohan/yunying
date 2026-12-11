@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "./auth";
 import { messageOf } from "./api";
@@ -11,6 +11,7 @@ import {
   Database,
   LogOut,
   Menu,
+  ChevronDown,
   Wallet,
   Bell,
   History,
@@ -24,6 +25,10 @@ const route = useRoute(),
   router = useRouter(),
   auth = useAuth(),
   collapsed = ref(false);
+const mastersExpanded = ref(route.path.startsWith("/master/"));
+const systemExpanded = ref(
+  route.path.startsWith("/system/") || route.path === "/settings",
+);
 const shortNames: Record<string, string> = {
   suppliers: "供应",
   prices: "价格",
@@ -46,11 +51,13 @@ const masters = [
   ["shop-operators", "店铺与运营关联"],
   ["business-types", "业务分类"],
 ];
-const nav = computed(() => [
+const primaryNav = computed(() => [
   { to: "/dashboard", label: "工作台", icon: LayoutDashboard },
   { to: "/purchase-in", label: "采购入库", icon: ClipboardList },
   { to: "/ledger", label: "记账管理", icon: WalletCards },
   { to: "/balances", label: "账户余额", icon: Wallet },
+]);
+const systemNav = computed(() => [
   { to: "/system/sync-runs", label: "同步任务", icon: RefreshCw },
   { to: "/system/notifications", label: "系统通知", icon: Bell },
   ...(auth.manager
@@ -63,10 +70,19 @@ const nav = computed(() => [
   { to: "/system/imports", label: "导入任务", icon: Upload },
   { to: "/settings", label: "系统设置", icon: Settings },
 ]);
+watch(
+  () => route.path,
+  (path) => {
+    if (path.startsWith("/master/")) mastersExpanded.value = true;
+    if (path.startsWith("/system/") || path === "/settings")
+      systemExpanded.value = true;
+  },
+);
 const title = computed(
   () =>
     masters.find((m) => route.path === "/master/" + m[0])?.[1] ||
-    nav.value.find((n) => n.to === route.path)?.label ||
+    [...primaryNav.value, ...systemNav.value].find((n) => n.to === route.path)
+      ?.label ||
     "运营分析系统",
 );
 const role = computed(
@@ -96,7 +112,7 @@ async function logout() {
       >
       <nav class="nav-list" aria-label="业务导航">
         <router-link
-          v-for="item in nav"
+          v-for="item in primaryNav"
           :key="item.to"
           :to="item.to"
           class="nav-item"
@@ -105,20 +121,72 @@ async function logout() {
             item.label
           }}</span></router-link
         >
-        <div class="nav-group">
-          <Database :size="16" /><span class="nav-label">基础资料</span>
-        </div>
-        <router-link
-          v-for="m in masters"
-          :key="m[0]"
-          :to="'/master/' + m[0]"
-          class="nav-item sub-nav"
-          :title="m[1]"
-          ><span class="nav-label">{{ m[1] }}</span
-          ><span class="short-nav">{{
-            shortNames[m[0] || ""]
-          }}</span></router-link
-        >
+        <section class="nav-section">
+          <button
+            id="masters-menu-toggle"
+            class="nav-group"
+            :class="{ 'has-active-child': route.path.startsWith('/master/') }"
+            type="button"
+            :aria-expanded="mastersExpanded"
+            aria-controls="masters-submenu"
+            title="基础资料"
+            @click="mastersExpanded = !mastersExpanded"
+          >
+            <Database :size="16" /><span class="nav-label">基础资料</span>
+            <ChevronDown
+              class="nav-group-chevron"
+              :class="{ 'is-closed': !mastersExpanded }"
+              :size="16"
+              aria-hidden="true"
+            />
+          </button>
+          <div id="masters-submenu" v-show="mastersExpanded">
+            <router-link
+              v-for="m in masters"
+              :key="m[0]"
+              :to="'/master/' + m[0]"
+              class="nav-item sub-nav"
+              :title="m[1]"
+              ><span class="nav-label">{{ m[1] }}</span
+              ><span class="short-nav">{{ shortNames[m[0] || ""] }}</span></router-link
+            >
+          </div>
+        </section>
+        <section class="nav-section">
+          <button
+            id="system-menu-toggle"
+            class="nav-group"
+            :class="{
+              'has-active-child':
+                route.path.startsWith('/system/') || route.path === '/settings',
+            }"
+            type="button"
+            :aria-expanded="systemExpanded"
+            aria-controls="system-submenu"
+            title="系统管理"
+            @click="systemExpanded = !systemExpanded"
+          >
+            <Settings :size="16" /><span class="nav-label">系统管理</span>
+            <ChevronDown
+              class="nav-group-chevron"
+              :class="{ 'is-closed': !systemExpanded }"
+              :size="16"
+              aria-hidden="true"
+            />
+          </button>
+          <div id="system-submenu" v-show="systemExpanded">
+            <router-link
+              v-for="item in systemNav"
+              :key="item.to"
+              :to="item.to"
+              class="nav-item sub-nav system-sub-nav"
+              :title="item.label"
+              ><component :is="item.icon" :size="16" /><span class="nav-label">{{
+                item.label
+              }}</span></router-link
+            >
+          </div>
+        </section>
       </nav>
       <button
         class="collapse-btn"
