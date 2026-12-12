@@ -4,6 +4,8 @@
 
 一期唯一开发规范：[第一阶段实施与编码规范](需求文档/第一阶段-实施与编码规范.md)。业务规则、技术栈、目录、界面、接口及验收统一维护在该文件；原六份一期文档已归档，不再分别维护。本文仅提供当前工具的实际操作命令。
 
+GitHub、ACR 与 ECS 的镜像发布、首次部署、更新和回滚流程见：[发布部署指南](发布部署指南.md)。
+
 ## 本地 RDS TLS 配置
 
 连接参数保存在 `.env.local`，CA 证书链在 `.secrets/rds/ApsaraDB-CA-Chain.pem`。已配置 `PGSSLMODE=verify-full` 和指向该文件的绝对路径 `PGSSLROOTCERT`；TLS 连接及隔离 schema 迁移已验证。换开发机或部署容器时，需将 CA 放入实际可读路径并更新配置。账号密码和 `.secrets/` 均不提交。连接及权限证据以唯一规范第 13.1 节为准。
@@ -143,6 +145,8 @@ cd backend
 
 容器构建与本地校验：
 
+以下命令使用源码和 `deploy/compose.yaml`，用于本地构建校验；ECS 生产发布使用 ACR 镜像和根目录 `compose.yaml`，请按[发布部署指南](发布部署指南.md)操作。
+
 ```bash
 docker compose -f deploy/compose.yaml config --quiet
 docker compose -f deploy/compose.yaml build api web
@@ -152,16 +156,7 @@ docker compose -f deploy/compose.yaml run --rm bootstrap
 docker compose -f deploy/compose.yaml up -d api export-worker sync-worker web
 ```
 
-首版部署前先将 ECS 的 `.env.local` 配为独立测试 schema `yunying_uat`（不能使用 `linlin_dev`）、`APP_COOKIE_SECURE=true`、含 HTTPS 测试域名的 `APP_ORIGINS`，并保持 `JST_SYNC_ENABLED=false`；CA 放在 `.secrets/rds/ApsaraDB-CA-Chain.pem`。首次发布后只在全新测试 schema 初始化一次主管账号。配置好私有 Git remote 并推送审核通过的提交后，ECS 克隆仓库，再按提交号发布：
-
-```bash
-git clone <private-repository-url> /opt/yunying
-cd /opt/yunying
-# 在服务器安全配置 .env.local 和 .secrets，不要从 Git 或本机复制开发凭证
-bash deploy/scripts/deploy-commit.sh <commit-sha-or-tag>
-```
-
-`deploy-commit.sh` 要求服务器工作区干净、RDS CA 存在，并校验测试环境不会误用 `linlin_dev` 或启动聚水潭同步；随后检出指定 Git 版本、构建镜像、运行 Alembic 迁移并启动 API/导出 worker/Web，最后检查本机健康端点。它不会启动 `sync-worker` 或执行 bootstrap。测试环境要回滚时，先核对 Alembic 兼容性及 RDS 备份，再用同一脚本部署旧提交。
+ECS 首次发布、后续更新和回滚不再通过服务器拉源码或本地构建，统一使用 ACR 镜像；详细步骤见[发布部署指南](发布部署指南.md)。
 
 Web 仅绑定 ECS 本机 `127.0.0.1:8088`，由 HTTPS 网关转发；`APP_ORIGINS` 要改为实际访问源。容器 CA 固定挂载 `/app/.secrets/rds/ApsaraDB-CA-Chain.pem`；`.secrets` bind mount 的属主 UID/GID 必须与 `LINLIN_UID`/`LINLIN_GID` 一致（当前默认 1000），不要放宽秘密文件权限。迁移使用 PGUSER，业务服务可通过 APP_DB_USER/APP_DB_PASSWORD 使用独立 DML 账号。生产账号隔离、域名、证书和云备份由实际 ECS/RDS 环境落实，不把本地构建等同于已部署。
 

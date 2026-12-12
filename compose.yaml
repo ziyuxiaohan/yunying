@@ -1,0 +1,75 @@
+name: linlin
+
+x-backend: &backend
+  image: ${API_IMAGE:?请在 .env.local 中设置 API_IMAGE}
+  env_file: .env.local
+  environment:
+    PGSSLROOTCERT: /app/.secrets/rds/ApsaraDB-CA-Chain.pem
+  volumes:
+    - .secrets:/app/.secrets
+  user: "${LINLIN_UID:-1000}:${LINLIN_GID:-1000}"
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  migrate:
+    <<: *backend
+    command: [alembic, -c, /app/backend/alembic.ini, upgrade, head]
+    restart: "no"
+    profiles: [tools]
+
+  bootstrap:
+    <<: *backend
+    command: [python, -m, app.bootstrap]
+    restart: "no"
+    profiles: [tools]
+
+  maintenance:
+    <<: *backend
+    command: [python, -m, app.jobs.maintenance]
+    restart: "no"
+    profiles: [tools]
+
+  api:
+    <<: *backend
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=10)"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  sync-worker:
+    <<: *backend
+    command: [python, -m, app.jobs.worker, --mode, sync]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  export-worker:
+    <<: *backend
+    command: [python, -m, app.jobs.worker, --mode, exports]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    image: ${WEB_IMAGE:?请在 .env.local 中设置 WEB_IMAGE}
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

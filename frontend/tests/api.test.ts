@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { AxiosError, type AxiosResponse } from "axios";
-import { messageOf } from "../src/app/api";
+import { createUuid, messageOf } from "../src/app/api";
+
+describe("createUuid", () => {
+  it("creates a UUID v4 when randomUUID is unavailable", () => {
+    const values = Uint8Array.from({ length: 16 }, (_, index) => index);
+    const source = {
+      getRandomValues: <T extends ArrayBufferView>(buffer: T): T => {
+        new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength).set(values);
+        return buffer;
+      },
+    };
+
+    expect(createUuid(source)).toBe("00010203-0405-4607-8809-0a0b0c0d0e0f");
+  });
+});
 
 describe("API error messages", () => {
   it("shows the business message returned by the server", () => {

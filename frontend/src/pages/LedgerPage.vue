@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { api, messageOf } from "../app/api";
+import { api, createUuid, messageOf } from "../app/api";
 import { useAuth } from "../app/auth";
 import { useList } from "../composables/list";
 import ReferenceSelect from "../components/ReferenceSelect.vue";
@@ -34,7 +34,7 @@ const advanced = ref(false),
   selected = ref<any>(null);
 function empty() {
   return {
-    key: crypto.randomUUID(),
+    key: createUuid(),
     data: {
       account_id: "",
       subject_id: "",
