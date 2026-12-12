@@ -13,7 +13,4 @@ frontend/test-results/
 *.zip
 *:Zone.Identifier
 .deploy-state/
-需求文档/**/*.xlsx
-需求文档/**/*.png
-需求文档/~$*
-需求文档/新文字文件.txt
+docs/
