@@ -97,7 +97,12 @@ def run_sync(db, run):
                 raise BusinessError("发现重复分页，批次不完整")
             hashes.add(fingerprint)
             skus = sorted(
-                {str(item["sku_id"]) for doc in rows for item in doc.get("items", []) if item.get("sku_id") is not None}
+                {
+                    str(item["sku_id"])
+                    for doc in rows
+                    for item in (doc["items"] if isinstance(doc.get("items"), list) else [])
+                    if isinstance(item, dict) and item.get("sku_id") is not None
+                }
             )
             sku_map = {}
             for offset in range(0, len(skus), 20):
@@ -119,7 +124,7 @@ def run_sync(db, run):
             progress.update(
                 pages=pages,
                 documents=progress.get("documents", 0) + len(rows),
-                items=progress.get("items", 0) + sum(len(d.get("items", [])) for d in rows),
+                items=progress.get("items", 0) + sum(len(d["items"]) if isinstance(d.get("items"), list) else 0 for d in rows),
                 requests=progress.get("requests", 0) + requests - progress.get("attempt_requests", 0),
                 attempt_requests=requests,
                 start_ts=data.get("start_ts"),

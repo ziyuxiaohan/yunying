@@ -11,6 +11,10 @@ def optional_decimal(value):
     return None if value is None or value == "" else decimal(value)
 
 
+# 规范 9.3：作废/取消不可计价；接口实测（2026-12-12 回补窗口）作废单据返回 items=null。
+VOID_STATUSES = frozenset({"Delete", "Cancelled"})
+
+
 def upsert_document(db, payload, sku_map):
     require(isinstance(payload, dict) and payload.get("io_id") is not None, "来源缺少单据身份，批次未完成")
     head = {k: v for k, v in payload.items() if k != "items"}
@@ -60,7 +64,14 @@ def upsert_document(db, payload, sku_map):
             ):
                 db.add(Notification(user_id=recipient.id, message=message))
     rows = payload.get("items")
-    require(isinstance(rows, list), "来源单据明细缺失，无法确定完整明细集")
+    if not isinstance(rows, list):
+        # 作废/取消单据没有可对照的完整明细集：保留单据头与已存明细，不推断删除语义；
+        # 仅当单据头变化时为已存明细生成不计价版本（撤销计价资格，规范 9.3、10.3）。
+        require(doc.source_status in VOID_STATUSES, "来源单据明细缺失，无法确定完整明细集")
+        if changed_head:
+            for existing_item in db.scalars(select(PurchaseItem).where(PurchaseItem.document_id == doc.id)):
+                value_item(db, existing_item, doc, "来源作废")
+        return 0
     seen = set()
     for row in rows:
         require(row.get("ioi_id") is not None and row.get("sku_id") is not None, "来源缺少明细ID或商品编码")
